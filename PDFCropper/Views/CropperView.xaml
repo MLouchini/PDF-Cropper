@@ -1,0 +1,335 @@
+<UserControl x:Class="PDFCropper.Views.CropperView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:PDFCropper.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1200"
+             Background="#FAFAF9">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="280"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" 
+                Background="#FFFFFF" 
+                BorderBrush="#E7E5E4" 
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="20">
+                    <TextBlock Text="FILES" 
+                               FontSize="12" 
+                               FontWeight="600" 
+                               Foreground="#78716C"
+                               Margin="0,0,0,12"/>
+
+                    <TextBlock Text="{Binding ProgressText}" 
+                               FontSize="14" 
+                               Foreground="#1C1917"
+                               Margin="0,0,0,8"
+                               Visibility="{Binding IsBatchMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                    <ProgressBar Value="{Binding BatchState.Progress, FallbackValue=0}" 
+                                 Maximum="100"
+                                 Height="4"
+                                 Background="#E7E5E4"
+                                 Foreground="#D97706"
+                                 Visibility="{Binding IsBatchMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Files}" Margin="20,0"
+                                  VirtualizingPanel.IsVirtualizing="True"
+                                  VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding IsProcessed, Converter={StaticResource ProcessedBackgroundConverter}}"
+                                        BorderBrush="{Binding IsCurrent, Converter={StaticResource CurrentBorderConverter}}"
+                                        BorderThickness="2"
+                                        CornerRadius="6"
+                                        Padding="12"
+                                        Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding FileName}" 
+                                                       FontSize="13"
+                                                       FontWeight="500"
+                                                       Foreground="#1C1917"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding DimensionsText}" 
+                                                       FontSize="11"
+                                                       Foreground="#78716C"
+                                                       Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <Path Grid.Column="1" 
+                                              Fill="#10B981"
+                                              Data="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"
+                                              Width="16"
+                                              Height="16"
+                                              Stretch="Uniform"
+                                              Visibility="{Binding IsProcessed, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="2" Margin="20">
+                    <Button Command="{Binding ShowWelcomeViewCommand}" 
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Content="Back to Home"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" 
+                    Background="#FFFFFF" 
+                    BorderBrush="#E7E5E4" 
+                    BorderThickness="0,0,0,1"
+                    Padding="16,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <TextBlock Text="{Binding CurrentFile.FileName}" 
+                                   FontSize="14"
+                                   FontWeight="500"
+                                   Foreground="#1C1917"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding CurrentFile.DimensionsText}" 
+                                   FontSize="12"
+                                   Foreground="#78716C"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Command="{Binding ZoomOutCommand}" 
+                                Style="{StaticResource IconButtonStyle}"
+                                Content="−"
+                                ToolTip="Zoom Out"/>
+                        <TextBlock Text="{Binding ZoomLevel, StringFormat='{}{0:P0}'}" 
+                                   FontSize="13"
+                                   Foreground="#57534E"
+                                   Margin="12,0"
+                                   VerticalAlignment="Center"/>
+                        <Button Command="{Binding ZoomInCommand}" 
+                                Style="{StaticResource IconButtonStyle}"
+                                Content="+"
+                                ToolTip="Zoom In"/>
+                        <Button Command="{Binding ResetZoomCommand}" 
+                                Style="{StaticResource IconButtonStyle}"
+                                Margin="8,0,0,0">
+                            <Path Fill="#57534E" 
+                                  Data="M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"
+                                  Width="16"
+                                  Height="16"
+                                  Stretch="Uniform"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Background="#FAFAF9">
+                <ScrollViewer x:Name="PageScrollViewer"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="40"
+                              SizeChanged="OnScrollViewerSizeChanged">
+                    <Grid>
+                        <Image x:Name="PdfImage"
+                               Source="{Binding CurrentPageImage}" 
+                               Stretch="None"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+
+                        <controls:CropSelectionOverlay x:Name="CropOverlay"
+                                                       CropRegion="{Binding CurrentCrop, Mode=TwoWay}"
+                                                       Width="{Binding ActualWidth, ElementName=PdfImage, FallbackValue=600}"
+                                                       Height="{Binding ActualHeight, ElementName=PdfImage, FallbackValue=800}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Column="2" 
+                Background="#FFFFFF" 
+                BorderBrush="#E7E5E4" 
+                BorderThickness="1,0,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="20">
+                    <TextBlock Text="CROP OPTIONS" 
+                               FontSize="12" 
+                               FontWeight="600" 
+                               Foreground="#78716C"
+                               Margin="0,0,0,16"/>
+
+                    <Border Background="#FEF3C7" 
+                            CornerRadius="8"
+                            Padding="12"
+                            Visibility="{Binding ShowUniformApplyOption, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="Apply this crop to all files?" 
+                                       FontSize="13"
+                                       FontWeight="500"
+                                       Foreground="#92400E"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,12"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Command="{Binding ApplyCropToAllCommand}" 
+                                        Style="{StaticResource SmallPrimaryButtonStyle}"
+                                        Content="Apply to All"
+                                        Margin="0,0,8,0"/>
+                                <Button Command="{Binding SkipApplyToAllCommand}" 
+                                        Style="{StaticResource SmallSecondaryButtonStyle}"
+                                        Content="Skip"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Margin="20">
+                    <TextBlock Text="NAVIGATION" 
+                               FontSize="12" 
+                               FontWeight="600" 
+                               Foreground="#78716C"
+                               Margin="0,0,0,12"
+                               Visibility="{Binding IsBatchMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                    <StackPanel Orientation="Horizontal" 
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,20"
+                                Visibility="{Binding IsBatchMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Button Command="{Binding PreviousFileCommand}" 
+                                Style="{StaticResource NavButtonStyle}"
+                                IsEnabled="{Binding CanGoPrevious}"
+                                Margin="0,0,8,0">
+                            <Path Fill="{Binding CanGoPrevious, Converter={StaticResource EnabledFillConverter}}" 
+                                  Data="M15.41,16.58L10.83,12L15.41,7.41L14,6L8.59,11.41L14,16.82L15.41,16.58Z"
+                                  Width="20"
+                                  Height="20"
+                                  Stretch="Uniform"/>
+                        </Button>
+                        <Button Command="{Binding NextFileCommand}" 
+                                Style="{StaticResource NavButtonStyle}"
+                                IsEnabled="{Binding CanGoNext}"
+                                Margin="8,0,0,0">
+                            <Path Fill="{Binding CanGoNext, Converter={StaticResource EnabledFillConverter}}" 
+                                  Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L15.41,11.41L10,16.82L8.59,16.58Z"
+                                  Width="20"
+                                  Height="20"
+                                  Stretch="Uniform"/>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Text="SAVE OPTIONS" 
+                               FontSize="12" 
+                               FontWeight="600" 
+                               Foreground="#78716C"
+                               Margin="0,0,0,12"/>
+
+                    <StackPanel>
+                        <Button Command="{Binding SaveCurrentAsPdfCommand}" 
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Path Fill="#FFFFFF" 
+                                      Data="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M12,12L8,16H10.5V19H13.5V16H16L12,12Z"
+                                      Width="16"
+                                      Height="16"
+                                      Stretch="Uniform"
+                                      Margin="0,0,8,0"/>
+                                <TextBlock Text="Save as PDF"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding SaveCurrentAsImageCommand}" 
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Path Fill="#57534E" 
+                                      Data="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M6,20H15L18,20V12L14,16L12,14L6,20M8,9A2,2 0 0,0 6,11A2,2 0 0,0 8,13A2,2 0 0,0 10,11A2,2 0 0,0 8,9Z"
+                                      Width="16"
+                                      Height="16"
+                                      Stretch="Uniform"
+                                      Margin="0,0,8,0"/>
+                                <TextBlock Text="Save as Image"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Separator Margin="0,12" Background="#E7E5E4"
+                                   Visibility="{Binding IsBatchMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                        <Button Command="{Binding SaveAllAsPdfCommand}" 
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Visibility="{Binding IsBatchMode, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Path Fill="#FFFFFF" 
+                                      Data="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,5V19H5V5H19M17,17H7V15H17V17M17,13H7V11H17V13M17,9H7V7H17V9M12,21H14V23H12V21M8,21H10V23H8V21M16,21H18V23H16V21M4,21H6V23H4V21M4,17H6V19H4V17M4,13H6V15H4V13M4,9H6V11H4V9M4,5H6V7H4V5M4,3H6V5H4V3M20,21H22V23H20V21M20,17H22V19H20V17M20,13H22V15H20V13M20,9H22V11H20V9M20,5H22V7H20V5M20,3H22V5H20V3"
+                                      Width="16"
+                                      Height="16"
+                                      Stretch="Uniform"
+                                      Margin="0,0,8,0"/>
+                                <TextBlock Text="Save All as PDF"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding SaveAllAsImageCommand}" 
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Visibility="{Binding IsBatchMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Path Fill="#57534E" 
+                                      Data="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,5V19H5V5H19M17,17H7V15H17V17M17,13H7V11H17V13M17,9H7V7H17V9M12,21H14V23H12V21M8,21H10V23H8V21M16,21H18V23H16V21M4,21H6V23H4V21M4,17H6V19H4V17M4,13H6V15H4V13M4,9H6V11H4V9M4,5H6V7H4V5M4,3H6V5H4V3M20,21H22V23H20V21M20,17H22V19H20V17M20,13H22V15H20V13M20,9H22V11H20V9M20,5H22V7H20V5M20,3H22V5H20V3"
+                                      Width="16"
+                                      Height="16"
+                                      Stretch="Uniform"
+                                      Margin="0,0,8,0"/>
+                                <TextBlock Text="Save All as Images"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding StatusMessage}" 
+                               FontSize="12"
+                               Foreground="#78716C"
+                               HorizontalAlignment="Center"
+                               Margin="0,16,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
