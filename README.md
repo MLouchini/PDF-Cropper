@@ -43,7 +43,3 @@ Requires .NET 6.0+, Windows only (WPF).
 - Single page only - multi-page PDFs only show page 1
 - Windows only - WPF dependency
 - No rotation support - assumes upright pages
-
-## Project description (for repo metadata)
-
-Desktop PDF cropping tool with visual selection. Export cropped regions as PDF or high-resolution images. Batch processing support.
